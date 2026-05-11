@@ -5,16 +5,22 @@ import org.example.Courier;
 import org.example.CourierCredentials;
 import org.junit.After;
 import org.junit.Test;
+import steps.StepsCourier;
 
 import static java.net.HttpURLConnection.*;
+import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static steps.StepsCourier.*;
 
 public class СreatingCourierTest extends BaseApiTest {
+    private Courier courier;
     @After
     public void tearDown() {
-        if (courierId != null) {
-            deleteCourier(courierId);
+        if (courier != null) {
+            Integer courierId = steps.StepsCourier.getCourierID(courier);
+            if (courierId != null) {
+                steps.StepsCourier.deleteCourier(courierId);
+            }
         }
     }
 
@@ -23,18 +29,13 @@ public class СreatingCourierTest extends BaseApiTest {
     @Description("тест проверяет, что курьер создается при передачи в ручку всех полей и успешный запрос возвращает правильный код и ok: true")
     public void testNewCourierAllFields() {
 
-        Courier courier = CourierData.getRandomCourier();
+        courier = CourierData.getRandomCourier();
 
         createCourier(courier)
                 .then()
                 .log().all()
                 .statusCode(HTTP_CREATED)
                 .body("ok", equalTo(true));
-
-        courierId = loginCourier(CourierCredentials.from(courier))
-                .then()
-                .extract()
-                .path("id");
     }
 
     @Test
@@ -42,20 +43,13 @@ public class СreatingCourierTest extends BaseApiTest {
     @Description("тест проверяет, что курьер создается при передачи в ручку только обязательных полей и успешный запрос возвращает правильный код и ok: true")
     public void testNewCourierRequiredFields() {
 
-        Courier courier = CourierData.getRandomCourier();
+        courier = CourierData.getRandomCourier();
 
         createCourier(courier)
                 .then()
                 .log().all()
                 .statusCode(HTTP_CREATED)
                 .body("ok", equalTo(true));
-
-           courierId = loginCourier(CourierCredentials.from(courier))
-                   .then()
-                   .log().all()
-                   .extract().path("id");
-
-
     }
 
     @Test
@@ -63,7 +57,7 @@ public class СreatingCourierTest extends BaseApiTest {
     @Description("проверка на то, что нельзя создать двух одинаковых курьеров")
     public void testDoubleCourier() {
 
-        Courier courier = CourierData.getRandomCourier();
+        courier = CourierData.getRandomCourier();
 
         createCourier(courier)
                 .then()
@@ -75,7 +69,8 @@ public class СreatingCourierTest extends BaseApiTest {
         createCourier(courier)
                 .then()
                 .log().all()
-                .statusCode(HTTP_CONFLICT);
+                .statusCode(HTTP_CONFLICT)
+                .body("message", containsString("Этот логин уже используется"));
 
     }
 
@@ -84,7 +79,7 @@ public class СreatingCourierTest extends BaseApiTest {
     @Description("В запросе не передаем обязательное поле login")
     public void testCreatingCourierWithoutLogin() {
 
-        Courier courier = CourierData.getRandomCourier();
+        courier = CourierData.getRandomCourier();
         courier.setLogin(null);
 
         createCourier(courier)
@@ -99,7 +94,7 @@ public class СreatingCourierTest extends BaseApiTest {
     @Description("В запросе не передаем обязательное поле password")
     public void testCreatingCourierWithoutPassword() {
 
-        Courier courier = CourierData.getRandomCourier();
+        courier = CourierData.getRandomCourier();
         courier.setPassword(null);
 
         createCourier(courier)

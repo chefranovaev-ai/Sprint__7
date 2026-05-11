@@ -7,6 +7,7 @@ import org.example.CourierCredentials;
 import static data.CourierData.COURIER_LOGIN_PATH;
 import static data.CourierData.COURIER_PATH;
 import static io.restassured.RestAssured.given;
+import static java.net.HttpURLConnection.HTTP_OK;
 
 public class StepsCourier {
 
@@ -30,8 +31,21 @@ public class StepsCourier {
                 .post(COURIER_LOGIN_PATH);
     }
 
+    @Step("Получение ID курьера")
+    public static Integer getCourierID(Courier courier) {
+        if (courier.getLogin() == null || courier.getPassword() == null) {
+            return null;
+        }
+        Response response = loginCourier(CourierCredentials.from(courier));
+
+        if (response.statusCode() == HTTP_OK) {
+            return response.then().extract().path("id");
+        }
+        return null;
+    }
+
     @Step("Удаление курьера с id {id}")
-    public static Response deleteCourier(int id) {
+    public static Response deleteCourier(Integer id) {
         return given()
                 .log().all()
                 .header("Content-type", "application/json")
